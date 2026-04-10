@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Site Iago M.V KKJ</title>
+
+  <!-- Bootstrap 5 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet"/>
+  <!-- Bootstrap Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet"/>
+
+  <style>
+    :root {
+      --bg:        #0a0a0f;
+      --surface:   #12121a;
+      --border:    #1e1e2e;
+      --accent:    #7c3aed;
+      --accent2:   #06b6d4;
+      --text:      #e2e8f0;
+      --muted:     #64748b;
+      --glow:      rgba(124, 58, 237, 0.35);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Space Mono', monospace;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── Noise grain overlay ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ── Ambient glow ── */
+    .glow-orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(120px);
+      pointer-events: none;
+      z-index: 0;
+    }
+    .glow-orb-1 {
+      width: 500px; height: 500px;
+      background: rgba(124, 58, 237, 0.18);
+      top: -150px; left: -150px;
+    }
+    .glow-orb-2 {
+      width: 400px; height: 400px;
+      background: rgba(6, 182, 212, 0.12);
+      bottom: -100px; right: -100px;
+    }
+
+    /* ── Header ── */
+    header {
+      position: relative;
+      z-index: 10;
+      border-bottom: 1px solid var(--border);
+      padding: 1.25rem 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      backdrop-filter: blur(12px);
+      background: rgba(10,10,15,0.7);
+    }
+
+    .brand {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: clamp(1rem, 2.5vw, 1.4rem);
+      letter-spacing: -0.02em;
+      background: linear-gradient(90deg, #e2e8f0, var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .badge-kkj {
+      font-size: 0.65rem;
+      letter-spacing: 0.12em;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--accent);
+      color: var(--accent2);
+      background: rgba(124,58,237,0.12);
+      text-transform: uppercase;
+    }
+
+    /* ── Main card ── */
+    .main-wrapper {
+      position: relative;
+      z-index: 10;
+      padding: 2.5rem 1rem 4rem;
+    }
+
+    .card-glass {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 0 60px rgba(124,58,237,0.08);
+    }
+
+    .card-top-bar {
+      background: linear-gradient(90deg, rgba(124,58,237,0.15), rgba(6,182,212,0.08));
+      border-bottom: 1px solid var(--border);
+      padding: 1rem 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .dot { width: 10px; height: 10px; border-radius: 50%; }
+    .dot-r { background: #ef4444; }
+    .dot-y { background: #eab308; }
+    .dot-g { background: #22c55e; }
+
+    .card-title-label {
+      font-family: 'Syne', sans-serif;
+      font-size: 0.78rem;
+      color: var(--muted);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-left: auto;
+    }
+
+    /* ── Webcam area ── */
+    .webcam-wrapper {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    #webcam-container {
+      width: 100%;
+      max-width: 320px;
+      aspect-ratio: 1 / 1;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #0d0d15;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    #webcam-container canvas {
+      width: 100% !important;
+      height: 100% !important;
+      object-fit: cover;
+      display: block;
+    }
+
+    .webcam-placeholder {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.75rem;
+      color: var(--muted);
+      font-size: 0.8rem;
+      text-align: center;
+      padding: 1rem;
+    }
+
+    .webcam-placeholder i {
+      font-size: 2.5rem;
+      color: var(--accent);
+      opacity: 0.5;
+    }
+
+    /* ── Corner brackets ── */
+    .cam-frame {
+      position: relative;
+    }
+    .cam-frame::before, .cam-frame::after,
+    .cam-frame-inner::before, .cam-frame-inner::after {
+      content: '';
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      border-color: var(--accent2);
+      border-style: solid;
+      opacity: 0.5;
+    }
+    .cam-frame::before  { top: -1px;    left: -1px;   border-width: 2px 0 0 2px; border-radius: 4px 0 0 0; }
+    .cam-frame::after   { top: -1px;    right: -1px;  border-width: 2px 2px 0 0; border-radius: 0 4px 0 0; }
+    .cam-frame-inner::before { bottom: -1px; left: -1px;   border-width: 0 0 2px 2px; border-radius: 0 0 0 4px; }
+    .cam-frame-inner::after  { bottom: -1px; right: -1px;  border-width: 0 2px 2px 0; border-radius: 0 0 4px 0; }
+
+    /* ── Start Button ── */
+    .btn-start {
+      position: relative;
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 0.9rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #fff;
+      background: linear-gradient(135deg, var(--accent), #5b21b6);
+      border: none;
+      border-radius: 12px;
+      padding: 0.8rem 2rem;
+      cursor: pointer;
+      overflow: hidden;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      box-shadow: 0 0 24px rgba(124,58,237,0.4);
+      width: 100%;
+    }
+
+    .btn-start::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(255,255,255,0.15), transparent);
+      border-radius: inherit;
+    }
+
+    .btn-start:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 40px rgba(124,58,237,0.6);
+    }
+
+    .btn-start:active {
+      transform: translateY(0);
+    }
+
+    .btn-start:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-start .spinner-border {
+      width: 1rem;
+      height: 1rem;
+      border-width: 2px;
+      margin-right: 0.5rem;
+    }
+
+    /* ── Status pill ── */
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.7rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 4px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      background: rgba(255,255,255,0.03);
+      transition: all 0.4s ease;
+    }
+
+    .status-pill.active {
+      border-color: #22c55e;
+      color: #22c55e;
+      background: rgba(34,197,94,0.08);
+    }
+
+    .status-dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .status-pill.active .status-dot {
+      animation: pulse-dot 1.4s infinite;
+    }
+
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.7); }
+    }
+
+    /* ── Predictions ── */
+    #label-container {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .prediction-item {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .prediction-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      letter-spacing: 0.04em;
+    }
+
+    .prediction-name {
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    .prediction-pct {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 0.85rem;
+      color: var(--accent2);
+    }
+
+    .progress-bar-track {
+      height: 6px;
+      background: rgba(255,255,255,0.05);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.04);
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.3s cubic-bezier(0.4,0,0.2,1);
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      box-shadow: 0 0 10px rgba(6,182,212,0.4);
+      width: 0%;
+    }
+
+    .prediction-placeholder {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.78rem;
+      padding: 1.5rem 0;
+    }
+
+    /* ── Section title ── */
+    .section-title {
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 0.75rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      border-left: 2px solid var(--accent);
+      padding-left: 0.6rem;
+      margin-bottom: 1rem;
+    }
+
+    /* ── Footer ── */
+    footer {
+      position: relative;
+      z-index: 10;
+      text-align: center;
+      padding: 1.5rem;
+      color: var(--muted);
+      font-size: 0.72rem;
+      border-top: 1px solid var(--border);
+      letter-spacing: 0.04em;
+    }
+
+    footer span {
+      color: var(--accent2);
+    }
+
+    /* ── Responsive tweaks ── */
+    @media (max-width: 576px) {
+      header { padding: 1rem 1.25rem; }
+      .card-body-inner { padding: 1.25rem !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Ambient glow orbs -->
+  <div class="glow-orb glow-orb-1"></div>
+  <div class="glow-orb glow-orb-2"></div>
+
+  <!-- Header -->
+  <header>
+    <div class="brand">Iago M.V</div>
+    <span class="badge-kkj">KKJ &nbsp;·&nbsp; AI Vision</span>
+  </header>
+
+  <!-- Main -->
+  <main class="main-wrapper">
+    <div class="container" style="max-width: 860px;">
+      <div class="card-glass">
+
+        <!-- Top bar -->
+        <div class="card-top-bar">
+          <div class="dot dot-r"></div>
+          <div class="dot dot-y"></div>
+          <div class="dot dot-g"></div>
+          <span class="card-title-label">Teachable Machine · Image Model</span>
+        </div>
+
+        <div class="card-body-inner p-3 p-md-4">
+          <div class="row g-4">
+
+            <!-- LEFT: Webcam + Button -->
+            <div class="col-12 col-md-6 d-flex flex-column gap-3">
+              <p class="section-title">Câmera ao Vivo</p>
+
+              <!-- Status -->
+              <div class="d-flex align-items-center gap-2 mb-1">
+                <div class="status-pill" id="status-pill">
+                  <div class="status-dot"></div>
+                  <span id="status-text">Aguardando</span>
+                </div>
+              </div>
+
+              <!-- Webcam frame -->
+              <div class="webcam-wrapper">
+                <div class="cam-frame cam-frame-inner" style="display:contents;">
+                  <div class="cam-frame" id="webcam-outer">
+                    <div id="webcam-container">
+                      <div class="webcam-placeholder" id="webcam-placeholder">
+                        <i class="bi bi-camera-video-off"></i>
+                        <span>Pressione <strong>Iniciar</strong><br>para ativar a câmera</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Button -->
+              <button class="btn-start" id="btn-start" onclick="init()">
+                <i class="bi bi-camera-video-fill me-2"></i>
+                Iniciar Câmera
+              </button>
+            </div>
+
+            <!-- RIGHT: Predictions -->
+            <div class="col-12 col-md-6 d-flex flex-column gap-3">
+              <p class="section-title">Predições do Modelo</p>
+
+              <div id="label-container">
+                <div class="prediction-placeholder">
+                  <i class="bi bi-bar-chart-line" style="font-size:1.8rem; opacity:0.3; display:block; margin-bottom:0.5rem;"></i>
+                  Inicie a câmera para ver as<br>classificações em tempo real.
+                </div>
+              </div>
+            </div>
+
+          </div><!-- /row -->
+        </div><!-- /card-body-inner -->
+      </div><!-- /card-glass -->
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer>
+    Desenvolvido por <span>Iago M.V KKJ</span> &nbsp;·&nbsp; Powered by Teachable Machine &amp; TensorFlow.js
+  </footer>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@latest/dist/tf.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@teachablemachine/image@latest/dist/teachablemachine-image.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+  <script>
+    const MODEL_URL = "https://teachablemachine.withgoogle.com/models/2c7BSQhr3Y/";
+    let model, webcam, maxPredictions;
+    let predictionItems = [];
+
+    async function init() {
+      const btn = document.getElementById('btn-start');
+      const statusPill = document.getElementById('status-pill');
+      const statusText = document.getElementById('status-text');
+
+      btn.disabled = true;
+      btn.innerHTML = `<span class="spinner-border" role="status"></span> Carregando...`;
+
+      try {
+        model = await tmImage.load(MODEL_URL + "model.json", MODEL_URL + "metadata.json");
+        maxPredictions = model.getTotalClasses();
+
+        webcam = new tmImage.Webcam(300, 300, true);
+        await webcam.setup();
+        await webcam.play();
+
+        // Remove placeholder and insert canvas
+        const container = document.getElementById('webcam-container');
+        container.innerHTML = '';
+        container.appendChild(webcam.canvas);
+
+        // Build prediction bars
+        buildPredictionUI();
+
+        // Update status
+        statusPill.classList.add('active');
+        statusText.textContent = 'Ativo';
+
+        btn.innerHTML = `<i class="bi bi-stop-circle-fill me-2"></i>Câmera Ativa`;
+        btn.style.background = 'linear-gradient(135deg, #065f46, #047857)';
+        btn.style.boxShadow = '0 0 24px rgba(34,197,94,0.35)';
+
+        window.requestAnimationFrame(loop);
+
+      } catch (err) {
+        btn.disabled = false;
+        btn.innerHTML = `<i class="bi bi-exclamation-triangle-fill me-2"></i>Tentar Novamente`;
+        btn.style.background = 'linear-gradient(135deg, #7f1d1d, #991b1b)';
+        console.error(err);
+      }
+    }
+
+    function buildPredictionUI() {
+      const container = document.getElementById('label-container');
+      container.innerHTML = '';
+      predictionItems = [];
+
+      for (let i = 0; i < maxPredictions; i++) {
+        const item = document.createElement('div');
+        item.className = 'prediction-item';
+
+        item.innerHTML = `
+          <div class="prediction-label">
+            <span class="prediction-name" id="pred-name-${i}">Classe ${i + 1}</span>
+            <span class="prediction-pct" id="pred-pct-${i}">0%</span>
+          </div>
+          <div class="progress-bar-track">
+            <div class="progress-bar-fill" id="pred-bar-${i}"></div>
+          </div>
+        `;
+
+        container.appendChild(item);
+        predictionItems.push(i);
+      }
+    }
+
+    async function loop() {
+      webcam.update();
+      await predict();
+      window.requestAnimationFrame(loop);
+    }
+
+    async function predict() {
+      const predictions = await model.predict(webcam.canvas);
+      for (let i = 0; i < maxPredictions; i++) {
+        const prob = predictions[i].probability;
+        const pct = Math.round(prob * 100);
+        const name = predictions[i].className;
+
+        const nameEl = document.getElementById(`pred-name-${i}`);
+        const pctEl  = document.getElementById(`pred-pct-${i}`);
+        const barEl  = document.getElementById(`pred-bar-${i}`);
+
+        if (nameEl) nameEl.textContent = name;
+        if (pctEl)  pctEl.textContent  = pct + '%';
+        if (barEl)  barEl.style.width  = pct + '%';
+      }
+    }
+  </script>
+</body>
+</html>
