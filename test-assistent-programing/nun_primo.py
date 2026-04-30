@@ -1,10 +1,23 @@
 import math
 
 def is_prime(n: int) -> bool:
-    """
-    Check if a number is prime.
-
-    A prime number is greater than 1 with no divisors other than 1 and itself.
+    """Verifica se um número é primo.
+    
+    Um número primo é maior que 1 e possui como divisores apenas 1 e ele mesmo.
+    
+    Args:
+        n: Um número inteiro para verificação.
+        
+    Returns:
+        True se o número é primo, False caso contrário.
+        
+    Examples:
+        >>> is_prime(2)
+        True
+        >>> is_prime(4)
+        False
+        >>> is_prime(17)
+        True
     """
     if n <= 1:
         return False
